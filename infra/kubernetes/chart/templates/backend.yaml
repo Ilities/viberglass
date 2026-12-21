@@ -19,7 +19,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 1001, runAsGroup: 1001, fsGroup: 1001, seccompProfile: {type: RuntimeDefault}}
       initContainers:
         - name: wait-for-migrations
-          image: {{ required "backend.image is required" .Values.backend.image | quote }}
+          image: {{ include "viberglass.backendImage" . | quote }}
           imagePullPolicy: {{ .Values.imagePullPolicy }}
           command: [node, /app/bootstrap/wait.cjs, migrations]
           {{- include "viberglass.backendEnvironment" . | nindent 10 }}
@@ -27,7 +27,7 @@ spec:
           resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 500m, memory: 256Mi}}
       containers:
         - name: backend
-          image: {{ .Values.backend.image | quote }}
+          image: {{ include "viberglass.backendImage" . | quote }}
           imagePullPolicy: {{ .Values.imagePullPolicy }}
           {{- include "viberglass.backendEnvironment" . | nindent 10 }}
           {{- if .Values.demo.enabled }}

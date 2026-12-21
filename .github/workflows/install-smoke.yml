@@ -12,9 +12,11 @@
 name: Install Smoke
 
 on:
-  workflow_run:
-    workflows: ["Publish Platform Images (GHCR)"]
-    types: [completed]
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       version:
@@ -27,12 +29,7 @@ permissions:
 jobs:
   plan:
     name: Find the release
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.event == 'release' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    # The worker images publish separately and take longer than the platform's.
-    timeout-minutes: 120
     outputs:
       version: ${{ steps.plan.outputs.version }}
       previous: ${{ steps.plan.outputs.previous }}
@@ -44,8 +41,7 @@ jobs:
 
       - id: plan
         env:
-          # A release's workflow_run carries its tag as the branch.
-          VERSION: ${{ inputs.version || github.event.workflow_run.head_branch }}
+          VERSION: ${{ inputs.version }}
         run: |
           git rev-parse --verify --quiet "refs/tags/$VERSION" >/dev/null || { echo "No tag $VERSION"; exit 1; }
           previous=$(git describe --tags --abbrev=0 --match 'v*' "$VERSION^" 2>/dev/null || true)
@@ -55,16 +51,6 @@ jobs:
             echo "registry=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
           } >> "$GITHUB_OUTPUT"
           echo "Installing $VERSION${previous:+, upgrading from $previous}"
-
-      - name: Wait for the release's base worker image
-        env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/viberator-base-worker:${{ steps.plan.outputs.version }}
-        run: |
-          image="${IMAGE,,}"
-          until docker buildx imagetools inspect "$image" >/dev/null 2>&1; do
-            echo "Waiting for $image"
-            sleep 60
-          done
 
   compose:
     name: Docker Compose

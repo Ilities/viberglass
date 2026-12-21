@@ -1,6 +1,26 @@
 apiVersion: v2
 name: viberglass
-description: Viberglass application and Kubernetes worker Jobs
+description: An open-source, self-hosted internal tool builder where coding agents write the apps and Viberglass runs them.
 type: application
 version: 0.1.0
 appVersion: "0.1.0"
+home: https://viberglass.io
+icon: https://viberglass.io/icon.svg
+sources:
+  - https://github.com/Ilities/viberglass
+keywords:
+  - internal-tools
+  - low-code
+  - coding-agents
+  - self-hosted
+maintainers:
+  - name: Ilities
+    url: https://github.com/Ilities
+annotations:
+  artifacthub.io/license: AGPL-3.0-only
+  artifacthub.io/category: integration-delivery
+  artifacthub.io/links: |
+    - name: Documentation
+      url: https://viberglass.io/docs
+    - name: Live demo
+      url: https://demo.viberglass.io

@@ -10,9 +10,9 @@ ENV PATH="/home/viberator/.npm-global/bin:/home/viberator/.local/bin:/home/viber
 # Fragment: OpenAI Codex agent
 # Source: https://github.com/openai/codex
 # codex-acp is the ACP server the worker starts (CodexAgent.getAcpServerCommand).
-RUN npm install -g @openai/codex @agentclientprotocol/codex-acp
+RUN npm install -g @openai/codex@0.179.0 @agentclientprotocol/codex-acp@2.16.1
 
-RUN which codex || echo "Warning: codex not found in PATH"
+RUN codex --version && command -v codex-acp
 
 # Under $HOME, so the plugin's stateDirs (.codex) archive its sessions between turns.
 ENV CODEX_HOME=/home/viberator/.codex

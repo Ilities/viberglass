@@ -1,23 +1,20 @@
 #!/bin/sh
-# Installs Google's Antigravity ACP server (agy_acp_server.par and its
-# localharness_external sibling) into $1, pinned by version and archive hash.
-# Needs curl, unzip and sha256sum.
 # Release list: https://github.com/agentclientprotocol/registry/blob/main/antigravity-acp/agent.json
 set -eu
 
-VERSION=1.2.1
+VERSION=1.5.32-6473668667244544
 DEST="${1:-/opt/agy-acp}"
 
 case "$(uname -m)" in
-  x86_64 | amd64) arch=x86_64; sha=9fbf0bd584a26478161f637cabd75113f72541c842d148f578ef1a6a9edcb843 ;;
-  aarch64 | arm64) arch=arm64; sha=7e7ef4088bc185e1af4204029e0f4ec4210af20724f3ff262186ac0bcea6aa0e ;;
+  x86_64 | amd64) archive=linux-x64/cli_linux_x64.tar.gz; sha=e27ebe5049e0dd31d5d7340ac02375e15cacc892e879050343ad2446ffb35a5b ;;
+  aarch64 | arm64) archive=linux-arm/cli_linux_arm64.tar.gz; sha=81645d3773b58e47a172b714110cc86ac98ff3533d60bd6169b736234817fa32 ;;
   *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
 esac
 
-archive="$(mktemp)"
-curl -fsSL -o "$archive" \
-  "https://dl.google.com/agy-extensions/releases/linux/agy-acp-server-${VERSION}-linux-${arch}.zip"
-echo "${sha}  ${archive}" | sha256sum -c -
+file="$(mktemp)"
+trap 'rm -f "$file"' EXIT
+curl -fsSL -o "$file" \
+  "https://storage.googleapis.com/antigravity-public/antigravity-cli/${VERSION}/${archive}"
+echo "${sha}  ${file}" | sha256sum -c -
 mkdir -p "$DEST"
-unzip -q "$archive" -d "$DEST"
-rm -f "$archive"
+tar -xzf "$file" -C "$DEST" antigravity

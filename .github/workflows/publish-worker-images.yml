@@ -22,8 +22,7 @@ on:
       - 'packages/types/src/workerImageCatalog.json'
       - 'infra/workers/scripts/worker-image-catalog.js'
       - '.github/workflows/publish-worker-images.yml'
-  release:
-    types: [published]
+  workflow_call:
   workflow_dispatch:
 
 permissions:

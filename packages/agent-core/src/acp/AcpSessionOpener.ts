@@ -72,6 +72,12 @@ export class AcpSessionOpener {
     }
   }
 
+  async selectModel(sessionId: string, model?: string): Promise<void> {
+    if (!model) return;
+    const result = await this.request("session/set_config_option", { sessionId, configId: "model", value: model });
+    this.model = sessionModelOf(result) ?? model;
+  }
+
   /** A fresh session, for a first turn or when the earlier one can't be continued. */
   async create(): Promise<string> {
     const result = await this.request("session/new", { cwd: this.cwd, mcpServers: this.mcpServers });

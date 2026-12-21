@@ -15,7 +15,7 @@ ENV PATH="/home/viberator/.kimi-code/bin:/home/viberator/.local/bin:/home/vibera
 # The global installer: code.kimi.com's downloads come from its mainland-China CDN, which runners elsewhere time out on.
 # Downloaded before running, so a failed download fails the step instead of piping an empty script to bash.
 RUN for attempt in 1 2 3; do \
-      curl -fsSL --retry 3 https://code.kimi.ai/kimi-code/install.sh -o /tmp/kimi-install.sh && bash /tmp/kimi-install.sh && break; \
+      curl -fsSL --retry 3 https://code.kimi.ai/kimi-code/install.sh -o /tmp/kimi-install.sh && bash /tmp/kimi-install.sh --version 2.10.1 && break; \
       if [ "$attempt" = 3 ]; then exit 1; fi; sleep 15; \
     done \
     && rm -f /tmp/kimi-install.sh
@@ -23,7 +23,7 @@ RUN for attempt in 1 2 3; do \
 RUN rm -f /home/viberator/.local/bin/kimi-legacy /home/viberator/.local/bin/kimi-cli \
     && (command -v uv >/dev/null && uv tool uninstall kimi-cli >/dev/null 2>&1 || true)
 
-RUN which kimi || echo "Warning: kimi not found in PATH"
+RUN kimi --version
 
 ENV AGENT_TYPE=kimi-code
 LABEL agent.type="kimi-code" viberator.worker-type="agent"

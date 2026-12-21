@@ -21,8 +21,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/publish-platform-images.yml'
-  release:
-    types: [published]
+  workflow_call:
   workflow_dispatch:
 
 permissions:

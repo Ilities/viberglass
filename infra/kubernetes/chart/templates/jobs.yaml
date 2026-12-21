@@ -18,14 +18,14 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 1001, runAsGroup: 1001, seccompProfile: {type: RuntimeDefault}}
       initContainers:
         - name: wait-for-database
-          image: {{ .Values.backend.image | quote }}
+          image: {{ include "viberglass.backendImage" . | quote }}
           imagePullPolicy: {{ .Values.imagePullPolicy }}
           command: [node, /app/bootstrap/wait.cjs, database]
           {{- include "viberglass.backendEnvironment" . | nindent 10 }}
           volumeMounts: [{name: bootstrap, mountPath: /app/bootstrap, readOnly: true}]
       containers:
         - name: migrate
-          image: {{ .Values.backend.image | quote }}
+          image: {{ include "viberglass.backendImage" . | quote }}
           imagePullPolicy: {{ .Values.imagePullPolicy }}
           command: [node, dist/migrations/migrator.js]
           {{- include "viberglass.backendEnvironment" . | nindent 10 }}
@@ -55,7 +55,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 1001, runAsGroup: 1001, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: bucket
-          image: {{ .Values.backend.image | quote }}
+          image: {{ include "viberglass.backendImage" . | quote }}
           imagePullPolicy: {{ .Values.imagePullPolicy }}
           command: [node, /app/bootstrap/bucket.cjs]
           {{- include "viberglass.backendEnvironment" . | nindent 10 }}

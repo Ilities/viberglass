@@ -7,10 +7,6 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Source: https://docs.mistral.ai/mistral-vibe/introduction/install
 # Pinned Python: uv picks the newest, which some of its dependencies have no wheels for yet.
-RUN uv tool install --python 3.13 mistral-vibe || \
-    pip install --user mistral-vibe || \
-    echo "Warning: Failed to install mistral-vibe"
-
-RUN which vibe || echo "Warning: vibe not found in PATH"
+RUN uv tool install --python 3.13 mistral-vibe==3.2.7 && command -v vibe && command -v vibe-acp
 
 ENV MISTRAL_CONFIG_DIR=/tmp/mistral-config

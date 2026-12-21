@@ -72,6 +72,10 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
     if (process.env.AGENT_STATS) totals = { input: Number(process.env.AGENT_STATS), output: 100, cost: 0.05 };
     return send({ id: msg.id, result: sessionModel() });
   }
+  if (msg.method === "session/set_config_option") {
+    const { configId, value } = msg.params;
+    return send({ id: msg.id, result: { configOptions: [{ id: configId, currentValue: value }] } });
+  }
   if (msg.method === "session/prompt") {
     if (process.env.AGENT_STATS && msg.params.prompt[0]?.text === "/session") {
       say(msg.params.sessionId, `Messages: 3\nCost: ${totals.cost}\nTokens: in ${totals.input}, out ${totals.output}, total ${totals.input + totals.output}`);

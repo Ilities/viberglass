@@ -292,6 +292,11 @@ export abstract class BaseAgent<C extends BaseAgentConfig = BaseAgentConfig> {
 
   public abstract getAcpServerCommand(): string[];
 
+  /** Model to select via ACP for harnesses that use session configuration. */
+  public getAcpSessionModel(): string | undefined {
+    return undefined;
+  }
+
   public getAcpEnvironment(_harnessConfigDir: string): NodeJS.ProcessEnv {
     return {};
   }

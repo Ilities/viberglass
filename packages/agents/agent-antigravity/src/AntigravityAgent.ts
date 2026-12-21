@@ -3,14 +3,10 @@ import type { AgentCLIResult, IAgentGitService, ExecutionContext } from "@viberg
 import { Logger } from "winston";
 import * as path from "path";
 import type { AntigravityConfig } from "./config";
-import { writeApiKeyAuthSettings } from "./antigravitySettings";
+import { ANTIGRAVITY_STATE_DIR, writeApiKeyAuthSettings } from "./antigravitySettings";
 
 export type AcpTurnRunner = Pick<AcpExecutor, "execute">;
 
-/**
- * Google Antigravity harness. The worker image carries only Google's ACP
- * server, not the `agy` CLI, so one-shot runs also go through ACP, as a single turn.
- */
 export class AntigravityAgent extends BaseAgent<AntigravityConfig> {
   private readonly acpExecutor: AcpTurnRunner;
 
@@ -29,23 +25,17 @@ export class AntigravityAgent extends BaseAgent<AntigravityConfig> {
   }
 
   public getAcpServerCommand(): string[] {
-    // The Linux build needs an explicit empty uid.
-    return ["agy_acp_server.par", "--uid="];
+    return ["antigravity", "acp", "--process-per-session", "--app-data-dir", path.basename(ANTIGRAVITY_STATE_DIR)];
+  }
+
+  public override getAcpSessionModel(): string | undefined {
+    return this.config.model?.trim() || process.env.AGY_ACP_DEFAULT_MODEL?.trim() || undefined;
   }
 
   public override getAcpEnvironment(_harnessConfigDir: string): NodeJS.ProcessEnv {
     writeApiKeyAuthSettings(this.resolveHomeDirectory(process.env.HOME));
 
-    const env: NodeJS.ProcessEnv = {
-      GEMINI_API_KEY: this.config.apiKey,
-      // Workers run in throwaway sandboxes; there is nobody to answer a trust prompt.
-      AGY_ACP_DISABLE_WORKSPACE_TRUST: "1",
-    };
-    const model = this.config.model?.trim();
-    if (model) {
-      env.AGY_ACP_DEFAULT_MODEL = model;
-    }
-    return env;
+    return { GEMINI_API_KEY: this.config.apiKey };
   }
 
   protected async executeAgentCLI(

@@ -10,9 +10,9 @@ ENV PATH="/home/viberator/.npm-global/bin:/home/viberator/.local/bin:/home/viber
 # Fragment: Pi coding agent
 # Source: https://github.com/earendil-works/pi (pi 1.x needs Node >= 22.19)
 # Source: https://github.com/svkozak/pi-acp
-RUN npm install -g @earendil-works/pi-coding-agent@1.0.2 pi-acp@0.0.34
+RUN npm install -g @earendil-works/pi-coding-agent@1.10.0 pi-acp@0.0.36
 
-RUN which pi || echo "Warning: pi not found in PATH"
+RUN pi --version && command -v pi-acp
 
 ENV AGENT_TYPE=pi
 LABEL agent.type="pi" viberator.worker-type="agent"

@@ -9,9 +9,9 @@ ENV PATH="/home/viberator/.npm-global/bin:/home/viberator/.local/bin:/home/viber
 
 # Fragment: OpenCode agent
 # Source: https://opencode.ai/docs
-RUN npm install -g opencode-ai@1.19.5
+RUN npm install -g opencode-ai@1.19.6
 
-RUN which opencode || echo "Warning: opencode not found in PATH"
+RUN opencode --version
 
 ENV OPENCODE_CONFIG_DIR=/tmp/opencode-config
 

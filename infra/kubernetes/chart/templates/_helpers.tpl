@@ -1,4 +1,7 @@
 {{- define "viberglass.name" -}}{{ .Release.Name }}{{- end -}}
+{{- define "viberglass.backendImage" -}}{{ default (printf "ghcr.io/ilities/viberglass-backend:%s" .Chart.AppVersion) .Values.backend.image }}{{- end -}}
+{{- define "viberglass.frontendImage" -}}{{ default (printf "ghcr.io/ilities/viberglass-frontend:%s" .Chart.AppVersion) .Values.frontend.image }}{{- end -}}
+{{- define "viberglass.workersImageTag" -}}{{ default .Chart.AppVersion .Values.workers.imageTag }}{{- end -}}
 {{- define "viberglass.workersNamespace" -}}{{ default (printf "%s-%s-workers" .Release.Namespace .Release.Name) .Values.workers.namespace }}{{- end -}}
 {{- define "viberglass.appsNamespace" -}}{{ default (printf "%s-%s-apps" .Release.Namespace .Release.Name) .Values.apps.namespace }}{{- end -}}
 {{- define "viberglass.appsPublicUrl" -}}{{ trimSuffix "/" (default (printf "https://%s" .Values.apps.domain) .Values.apps.publicUrl) }}{{- end -}}

@@ -1,12 +1,8 @@
-# Attaches the built Chrome extension to the GitHub release when a release tag is pushed,
-# so people can load it unpacked without building it.
-
 name: Release Chrome extension
 
 on:
-  push:
-    tags:
-      - 'v*'
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -14,6 +10,9 @@ permissions:
 jobs:
   release:
     name: Build and attach the extension
+    if: startsWith(github.event.release.tag_name, 'v')
+    env:
+      VERSION: ${{ github.event.release.tag_name }}
     runs-on: ubuntu-latest
 
     steps:
@@ -31,8 +30,6 @@ jobs:
 
       - name: Set version
         working-directory: apps/chrome-extension/public
-        env:
-          VERSION: ${{ github.ref_name }}
         # Chrome takes up to four dot-separated numbers, so pre-release suffixes are dropped.
         run: |
           version="${VERSION#v}"
@@ -44,9 +41,9 @@ jobs:
 
       - name: Zip
         working-directory: apps/chrome-extension/dist
-        run: zip -r "../viberglass-chrome-extension-${{ github.ref_name }}.zip" .
+        run: zip -r "../viberglass-chrome-extension-$VERSION.zip" .
 
       - name: Attach to the release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: apps/chrome-extension/viberglass-chrome-extension-${{ github.ref_name }}.zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$VERSION" "apps/chrome-extension/viberglass-chrome-extension-$VERSION.zip" --clobber

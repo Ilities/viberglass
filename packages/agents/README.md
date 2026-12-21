@@ -195,6 +195,21 @@ npm run generate:catalog # regenerate the catalog
 
 Commit the updated JSON; nothing in CI regenerates it.
 
+### Upgrading a harness
+
+Pin the CLI and its ACP adapter together in the package's `Dockerfile.fragment` and, when supported, `Dockerfile.lambda.fragment`. Keep the Claude Code dependency in `apps/viberator/package.json` and its lockfile in sync with the image. For Antigravity, update the release path and both Linux checksums in `agent-antigravity/install-acp-server.sh` from the [ACP registry](https://github.com/agentclientprotocol/registry/blob/main/antigravity-acp/agent.json).
+
+Run these checks from the repository root.
+
+```bash
+npm run build:worker
+npm run generate:catalog
+npm run generate:dockerfiles
+npm run test:unit -w @viberglass/agent-core $(node scripts/plugins/list.mjs agents) -w @viberator/orchestrator -- --runInBand
+```
+
+Rebuild the base worker when the orchestrator or agent code changes. Rebuild the affected images and verify that each agent's `getAcpServerCommand()` responds to ACP `initialize`. For Antigravity, check the selected model after opening a session. The worker sends it through `session/set_config_option`.
+
 ### Agent Dockerfiles
 
 `npm run generate:dockerfiles` writes, from the harnesses in `viberglass.plugins.json`:

@@ -19,7 +19,7 @@ publicUrl: https://viberglass.example.com
 workers:
   namespace: ""
   registry: ghcr.io/ilities
-  imageTag: latest
+  imageTag: ""
   imagePullSecrets: []
   envSecret: ""
   quota:

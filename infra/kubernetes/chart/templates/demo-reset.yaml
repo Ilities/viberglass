@@ -132,29 +132,29 @@ spec:
           initContainers:
             {{- range $steps }}
             - name: {{ . }}
-              image: {{ $.Values.backend.image | quote }}
+              image: {{ include "viberglass.backendImage" $ | quote }}
               imagePullPolicy: {{ $.Values.imagePullPolicy }}
               command: [node, dist/demo/resetDemo.js, {{ . }}]
               {{- include "viberglass.demoResetEnvironment" (dict "root" $ "backend" $backend) | nindent 14 }}
             {{- end }}
             - name: migrate
-              image: {{ .Values.backend.image | quote }}
+              image: {{ include "viberglass.backendImage" . | quote }}
               imagePullPolicy: {{ .Values.imagePullPolicy }}
               command: [node, dist/migrations/migrator.js]
               {{- include "viberglass.demoResetEnvironment" (dict "root" $ "backend" $backend) | nindent 14 }}
             - name: wipe-bucket
-              image: {{ .Values.backend.image | quote }}
+              image: {{ include "viberglass.backendImage" . | quote }}
               imagePullPolicy: {{ .Values.imagePullPolicy }}
               command: [node, dist/demo/resetDemo.js, wipe-bucket]
               {{- include "viberglass.demoResetEnvironment" (dict "root" $ "backend" $backend) | nindent 14 }}
             - name: seed
-              image: {{ .Values.backend.image | quote }}
+              image: {{ include "viberglass.backendImage" . | quote }}
               imagePullPolicy: {{ .Values.imagePullPolicy }}
               command: [node, dist/demo/seedDemo.js]
               {{- include "viberglass.demoResetEnvironment" (dict "root" $ "backend" $backend "seed" true) | nindent 14 }}
           containers:
             - name: scale-up
-              image: {{ .Values.backend.image | quote }}
+              image: {{ include "viberglass.backendImage" . | quote }}
               imagePullPolicy: {{ .Values.imagePullPolicy }}
               command: [node, dist/demo/resetDemo.js, scale-up]
               {{- include "viberglass.demoResetEnvironment" (dict "root" $ "backend" $backend) | nindent 14 }}

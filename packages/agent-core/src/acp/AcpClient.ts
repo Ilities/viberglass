@@ -143,6 +143,7 @@ export class AcpClient {
       );
       const opened = await opener.open(sessionSupportOf(initialized), options.acpSessionId);
       this.useSession(opened.sessionId);
+      await opener.selectModel(opened.sessionId, options.sessionModel);
       let sessionStart = opened.start;
       this.reportSessionStart(sessionStart);
 
@@ -157,6 +158,7 @@ export class AcpClient {
         if (!sessionStart.resumed) throw error;
         sessionStart = { resumed: false, reason: "failed", detail: error instanceof Error ? error.message : String(error) };
         this.useSession(await opener.create());
+        await opener.selectModel(this.currentSessionId, options.sessionModel);
         this.reportSessionStart(sessionStart);
         this.turnUsage.startTurn(true);
         totalsBefore = NOTHING_YET;

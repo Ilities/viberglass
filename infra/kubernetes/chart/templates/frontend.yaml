@@ -17,7 +17,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 101, runAsGroup: 101, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: frontend
-          image: {{ required "frontend.image is required" .Values.frontend.image | quote }}
+          image: {{ include "viberglass.frontendImage" . | quote }}
           imagePullPolicy: {{ .Values.imagePullPolicy }}
           env: [{name: BACKEND_UPSTREAM, value: "{{ include "viberglass.name" . }}-backend:3000"}]
           ports: [{name: http, containerPort: 8080}]

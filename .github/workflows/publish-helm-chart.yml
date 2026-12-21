@@ -1,0 +1,47 @@
+name: Publish Release Images and Helm Chart (GHCR)
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-helm-chart-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  platform:
+    uses: ./.github/workflows/publish-platform-images.yml
+
+  workers:
+    uses: ./.github/workflows/publish-worker-images.yml
+
+  apps:
+    uses: ./.github/workflows/publish-app-images.yml
+
+  smoke:
+    needs: [platform, workers, apps]
+    uses: ./.github/workflows/install-smoke.yml
+    with:
+      version: ${{ github.event.release.tag_name }}
+
+  publish:
+    needs: [platform, workers, apps]
+    name: Package and push the chart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+
+      - name: Package and push
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          helm lint infra/kubernetes/chart
+          helm package infra/kubernetes/chart --version "${TAG#v}" --app-version "$TAG"
+          echo "$GITHUB_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          helm push "viberglass-${TAG#v}.tgz" "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts"

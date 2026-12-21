@@ -84,6 +84,7 @@ describe("AntigravityAgent", () => {
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     process.env.HOME = originalHome;
     fs.rmSync(home, { recursive: true, force: true });
   });
@@ -92,22 +93,24 @@ describe("AntigravityAgent", () => {
 
   test("launches Google's ACP server", () => {
     const agent = new AntigravityAgent(createConfig(), logger);
-    expect(agent.getAcpServerCommand()).toEqual(["agy_acp_server.par", "--uid="]);
+    expect(agent.getAcpServerCommand()).toEqual(["antigravity", "acp", "--process-per-session", "--app-data-dir", "antigravity-acp"]);
   });
 
-  test("passes the API key and disables the workspace trust prompt", () => {
+  test("passes the API key", () => {
     const agent = new AntigravityAgent(createConfig(), logger);
 
     expect(agent.getAcpEnvironment("/unused")).toEqual({
       GEMINI_API_KEY: "gemini-test-key",
-      AGY_ACP_DISABLE_WORKSPACE_TRUST: "1",
     });
   });
 
-  test("selects the configured model", () => {
+  test("uses the runner model unless the agent specifies one", () => {
+    jest.replaceProperty(process, "env", { ...process.env, AGY_ACP_DEFAULT_MODEL: " gemini-3.1-pro-low " });
+    const fromRunner = new AntigravityAgent(createConfig(), logger);
     const agent = new AntigravityAgent(createConfig({ model: " gemini-3.1-pro-high " }), logger);
 
-    expect(agent.getAcpEnvironment("/unused").AGY_ACP_DEFAULT_MODEL).toBe("gemini-3.1-pro-high");
+    expect(fromRunner.getAcpSessionModel()).toBe("gemini-3.1-pro-low");
+    expect(agent.getAcpSessionModel()).toBe("gemini-3.1-pro-high");
   });
 
   test("selects API key auth in settings.json, keeping other settings", () => {

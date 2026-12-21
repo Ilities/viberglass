@@ -64,6 +64,7 @@ export class AcpExecutor {
 
     try {
       const result = await client.run({
+        sessionModel: agent.getAcpSessionModel(),
         userMessage: prompt,
         acpSessionId: context.acpSessionId,
         coldStartMessage: context.coldStartPrompt,

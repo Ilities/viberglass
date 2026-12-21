@@ -29,7 +29,7 @@ async function runTurn(
     undefined,
     usageProbe,
   );
-  const result = await client.run({ userMessage: "Carry on", acpSessionId, coldStartMessage, compactInstructions, mcpServers });
+  const result = await client.run({ sessionModel: env.REQUESTED_MODEL, userMessage: "Carry on", acpSessionId, coldStartMessage, compactInstructions, mcpServers });
   const replies = events.filter((event) => event.eventType === "assistant_message").map((event) => String(event.payload.text));
   const progress = events.filter((event) => event.eventType === "progress").map((event) => String(event.payload.text));
   return { result, replies, progress };
@@ -41,6 +41,14 @@ describe("AcpClient sessions", () => {
     expect(result.sessionStart).toEqual({ resumed: false, reason: "first_turn" });
     expect(result.acpSessionId).toBe("sess_new");
     expect(progress).toContain("Started the agent's session");
+  });
+
+  it("selects the requested model on resume and again after a fresh start", async () => {
+    const { result, replies } = await runTurn({
+      AGENT_SUPPORTS: "resume", AGENT_KNOWS: "sess_old", AGENT_FAIL_FIRST_PROMPT: "1", REQUESTED_MODEL: "chosen",
+    }, "sess_old");
+    expect(result.model).toBe("chosen");
+    expect(replies).toEqual(["calls: initialize session/resume session/set_config_option session/prompt session/new session/set_config_option session/prompt"]);
   });
 
   it("reports the model the harness says the session runs", async () => {

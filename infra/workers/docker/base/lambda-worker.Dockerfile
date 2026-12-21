@@ -20,7 +20,7 @@ RUN npm run build:worker
 FROM public.ecr.aws/lambda/nodejs:24
 
 # Install git and file utilities (curl-minimal is already present in the base image)
-RUN dnf install -y git findutils ca-certificates tar unzip && dnf clean all
+RUN dnf install -y git findutils ca-certificates tar gzip unzip && dnf clean all
 
 WORKDIR ${LAMBDA_TASK_ROOT}
 

@@ -8,6 +8,7 @@ import type { AcpMcpServer } from "./types";
 
 export interface AcpRunOptions {
   userMessage: string;
+  sessionModel?: string;
   /** CLI's own session ID (sess_abc123) — present on turns after the first. */
   acpSessionId?: string;
   /**

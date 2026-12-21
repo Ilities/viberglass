@@ -19,11 +19,13 @@ For secret management in depth, see [docs/DEPLOYMENT_SECRETS.md](../docs/DEPLOYM
 | `pulumi-deploy-dev.yml` | Push to `main` (`infra/` paths) or manual | `pulumi up` on dev: base, workers, platform |
 | `pulumi-deploy-prod.yml` | Manual, `prod` environment | `pulumi up` on prod |
 | `deploy-viberators.yml` | Push to `main` (worker paths) or manual | Builds the Lambda worker image (on push) or the chosen harness images (manual, `all` for every one) and pushes them to ECR as `latest` and the commit sha |
+| `publish-helm-chart.yml` | GitHub release published | Runs the platform, worker and app image workflows, then publishes the matching Helm chart to GHCR |
+| `publish-app-images.yml` | Push to `main` (app runtime paths), releases | App builder and runtime images to GHCR |
 | `publish-worker-images.yml` | Push to `main` (worker paths), releases | Worker images to GHCR, amd64 and arm64 |
 | `publish-platform-images.yml` | Push to `main` (app paths), releases | `viberglass-backend` and `viberglass-frontend` images to GHCR, used by `docker-compose.prod.yml` and the Helm chart |
-| `install-smoke.yml` | After `publish-platform-images` on a release, or manual with a tag | Installs the release from its published images with `docker-compose.prod.yml` (upgrading from the previous release, then stopping and starting) and with the Helm chart on kind, and runs `platformSmoke.py` with the fake agent against each |
+| `install-smoke.yml` | After all three release image workflows succeed, or manual with a tag | Installs the release from its published images with `docker-compose.prod.yml` (upgrading from the previous release, then stopping and starting) and with the Helm chart on kind, and runs `platformSmoke.py` with the fake agent against each |
 | `publish-cli.yml` | `v*` tags or manual | Publishes the `viberglass` CLI to npm |
-| `release-chrome-extension.yml` | `v*` tags | Attaches the built Chrome extension to the release |
+| `release-chrome-extension.yml` | GitHub release published with a `v*` tag | Attaches the built Chrome extension to the release |
 
 ### Dev Deployment
 
@@ -71,6 +73,12 @@ Approve in the GitHub UI:
 4. Approve the `prod` environment
 
 ---
+
+## Publishing a release
+
+Push the `vX.Y.Z` tag to publish the CLI. Publish the GitHub release for that same tag to start the image builds and attach the Chrome extension. The extension uploader requires an existing release.
+
+Once all three image workflows succeed, the install smoke tests and chart publication run in parallel. The chart at `oci://ghcr.io/ilities/charts/viberglass` uses version `X.Y.Z` and defaults to image tag `vX.Y.Z`. If an image build fails, rerun failed jobs in the release workflow so the dependent jobs can run.
 
 ## Prerequisites Checklist
 

@@ -44,22 +44,22 @@ ENV PATH="/home/viberator/.npm-global/bin:/home/viberator/.local/bin:/home/viber
 # Fragment: Claude Code agent
 # Source: https://github.com/anthropics/claude-code
 # The ACP adapter moved from @zed-industries (frozen at 0.23.1) to @agentclientprotocol.
-RUN npm install -g @anthropic-ai/claude-code @agentclientprotocol/claude-agent-acp@0.104.1
+RUN npm install -g @anthropic-ai/claude-code@2.1.353 @agentclientprotocol/claude-agent-acp@0.118.1
 
-RUN which claude || echo "Warning: claude not found in PATH"
+RUN claude --version && command -v claude-agent-acp
 
 # Fragment: Qwen Code CLI agent
 # Source: https://qwenlm.github.io/qwen-code-docs/
-RUN npm install -g @qwen-code/qwen-code@0.27.1
+RUN npm install -g @qwen-code/qwen-code@0.30.9
 
-RUN which qwen || echo "Warning: qwen not found in PATH"
+RUN qwen --version
 
 # Fragment: OpenAI Codex agent
 # Source: https://github.com/openai/codex
 # codex-acp is the ACP server the worker starts (CodexAgent.getAcpServerCommand).
-RUN npm install -g @openai/codex @agentclientprotocol/codex-acp
+RUN npm install -g @openai/codex@0.179.0 @agentclientprotocol/codex-acp@2.16.1
 
-RUN which codex || echo "Warning: codex not found in PATH"
+RUN codex --version && command -v codex-acp
 
 # Under $HOME, so the plugin's stateDirs (.codex) archive its sessions between turns.
 ENV CODEX_HOME=/home/viberator/.codex
@@ -67,9 +67,9 @@ ENV CODEX_CONFIG_DIR=/home/viberator/.codex
 
 # Fragment: OpenCode agent
 # Source: https://opencode.ai/docs
-RUN npm install -g opencode-ai@1.19.5
+RUN npm install -g opencode-ai@1.19.6
 
-RUN which opencode || echo "Warning: opencode not found in PATH"
+RUN opencode --version
 
 ENV OPENCODE_CONFIG_DIR=/tmp/opencode-config
 
@@ -81,7 +81,7 @@ ENV PATH="/home/viberator/.kimi-code/bin:/home/viberator/.local/bin:/home/vibera
 # The global installer: code.kimi.com's downloads come from its mainland-China CDN, which runners elsewhere time out on.
 # Downloaded before running, so a failed download fails the step instead of piping an empty script to bash.
 RUN for attempt in 1 2 3; do \
-      curl -fsSL --retry 3 https://code.kimi.ai/kimi-code/install.sh -o /tmp/kimi-install.sh && bash /tmp/kimi-install.sh && break; \
+      curl -fsSL --retry 3 https://code.kimi.ai/kimi-code/install.sh -o /tmp/kimi-install.sh && bash /tmp/kimi-install.sh --version 2.10.1 && break; \
       if [ "$attempt" = 3 ]; then exit 1; fi; sleep 15; \
     done \
     && rm -f /tmp/kimi-install.sh
@@ -89,7 +89,7 @@ RUN for attempt in 1 2 3; do \
 RUN rm -f /home/viberator/.local/bin/kimi-legacy /home/viberator/.local/bin/kimi-cli \
     && (command -v uv >/dev/null && uv tool uninstall kimi-cli >/dev/null 2>&1 || true)
 
-RUN which kimi || echo "Warning: kimi not found in PATH"
+RUN kimi --version
 
 # Fragment: Mistral Vibe agent
 # Override PATH for non-npm user-local install
@@ -100,31 +100,25 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Source: https://docs.mistral.ai/mistral-vibe/introduction/install
 # Pinned Python: uv picks the newest, which some of its dependencies have no wheels for yet.
-RUN uv tool install --python 3.13 mistral-vibe || \
-    pip install --user mistral-vibe || \
-    echo "Warning: Failed to install mistral-vibe"
-
-RUN which vibe || echo "Warning: vibe not found in PATH"
+RUN uv tool install --python 3.13 mistral-vibe==3.2.7 && command -v vibe && command -v vibe-acp
 
 ENV MISTRAL_CONFIG_DIR=/tmp/mistral-config
 
 # Fragment: Google Antigravity agent
-# Google's ACP server for Antigravity; the worker talks to it directly.
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
 COPY packages/agents/agent-antigravity/install-acp-server.sh /tmp/install-agy-acp.sh
 RUN sh /tmp/install-agy-acp.sh /opt/agy-acp && rm /tmp/install-agy-acp.sh
 USER viberator
 ENV PATH="/opt/agy-acp:${PATH}"
 
-RUN which agy_acp_server.par || echo "Warning: agy_acp_server.par not found in PATH"
+RUN antigravity acp --help > /dev/null
 
 # Fragment: Pi coding agent
 # Source: https://github.com/earendil-works/pi (pi 1.x needs Node >= 22.19)
 # Source: https://github.com/svkozak/pi-acp
-RUN npm install -g @earendil-works/pi-coding-agent@1.0.2 pi-acp@0.0.34
+RUN npm install -g @earendil-works/pi-coding-agent@1.10.0 pi-acp@0.0.36
 
-RUN which pi || echo "Warning: pi not found in PATH"
+RUN pi --version && command -v pi-acp
 
 LABEL agent.types="claude-code,qwen-cli,codex,opencode,kimi-code,mistral-vibe,antigravity,pi" viberator.worker-type="multi-agent"
 USER root
